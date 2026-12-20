@@ -139,7 +139,14 @@ export class ConversationTurns {
 			.join("")
 			.trim();
 		if (!input) {
-			this.onFailure(new Error("Codex voice delegation was empty"));
+			this.callbacks.onEvent?.(
+				realtimeEventDetails(this.callId, event, undefined, false),
+			);
+			this.callbacks.onDelegationError?.(
+				new Error(
+					"Skipped a Codex Live handoff with no usable text. The call is still open.",
+				),
+			);
 			return;
 		}
 		const delegated = this.turnTracker.delegated(
